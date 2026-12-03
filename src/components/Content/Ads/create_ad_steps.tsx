@@ -13,7 +13,7 @@ import { cn } from "../../../lib/utils";
 import type { AdvertisersResponse } from "../../../dto/response/advertisers/advertisersResponse";
 import { daysLabel } from "../../../dto/response/adPackage/adPackageResponse";
 import { OBJECTIVE_LABELS, type ObjectiveInput, type ObjectivePrice, type ObjectiveType } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
-import { AD_TYPE_OPTIONS, ASSET_TYPE_LABELS, type AssetType, type PlacementOption } from "./ad_formats";
+import { AD_TYPE_ASSETS, AD_TYPE_OPTIONS, ASSET_TYPE_LABELS, type AssetType } from "./ad_formats";
 import { MAX_RUN_DAYS, wholeNumber, type PackageSummary, type PackageTerms } from "./package_terms";
 import { objectiveFitsAsset, priceText } from "./objective_terms";
 import type { CreateAdValues } from "./create_ad_form";
@@ -51,9 +51,8 @@ function Help({ children, error }: { children?: ReactNode; error?: boolean }) {
 
 const grid = (min: number) => ({ gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` });
 
-/* Step 1 — Campaign: advertiser, name, ad type and placement. */
-export function CampaignStep({ form, advertisers, placements }: { form: Form; advertisers: AdvertisersResponse[]; placements: readonly PlacementOption[] }) {
-  const adType = form.watch("adType");
+/* Step 1 — Campaign: advertiser, name and ad type. */
+export function CampaignStep({ form, advertisers }: { form: Form; advertisers: AdvertisersResponse[] }) {
   return (
     <>
       <div className="grid gap-[18px]" style={grid(240)}>
@@ -117,9 +116,9 @@ export function CampaignStep({ form, advertisers, placements }: { form: Form; ad
                     onClick={() => {
                       if (on) return;
                       field.onChange(option.value);
-                      // Placements differ per ad type, so earlier choices may no longer exist.
-                      form.setValue("placementKey", "");
-                      form.setValue("assetType", "");
+                      // Ad types take different assets, so an earlier upload may no longer fit.
+                      const types = AD_TYPE_ASSETS[option.value] ?? [];
+                      form.setValue("assetType", types.length === 1 ? types[0] : "");
                       form.setValue("asset", undefined);
                     }}
                   >
@@ -134,37 +133,6 @@ export function CampaignStep({ form, advertisers, placements }: { form: Form; ad
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="placementKey"
-        render={({ field }) => (
-          <FormItem className="max-w-[360px] gap-1.5">
-            <FormLabel className={labelCls}>Placement</FormLabel>
-            <Select
-              value={field.value}
-              disabled={!adType}
-              onValueChange={(value) => {
-                field.onChange(value);
-                const types = placements.find((p) => p.value === value)?.types ?? [];
-                form.setValue("assetType", types.length === 1 ? types[0] : "");
-                form.setValue("asset", undefined);
-              }}
-            >
-              <FormControl>
-                <SelectTrigger className={cn(inputCls, "w-full data-[size=default]:h-10")}>
-                  <SelectValue placeholder={adType ? "Select placement" : "Choose an ad type first"} />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {placements.map((placement) => (
-                  <SelectItem key={placement.value} value={placement.value}>{placement.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
     </>
   );
 }
@@ -175,8 +143,9 @@ const assetTypeOf = (file: File): AssetType | "" =>
 const typesText = (types: readonly AssetType[]) => types.map((t) => ASSET_TYPE_LABELS[t]).join(" or ");
 
 /* Step 2 — Creative: name, destination and the uploaded image or video. */
-export function CreativeStep({ form, placement }: { form: Form; placement?: PlacementOption }) {
-  const types = placement?.types ?? [];
+export function CreativeStep({ form }: { form: Form }) {
+  const adType = form.watch("adType");
+  const types = AD_TYPE_ASSETS[adType] ?? [];
   const accept = types.length === 1 ? `${types[0]}/*` : "image/*,video/*";
   const errors = form.formState.errors;
   const assetError = (errors.asset?.message as string | undefined) ?? errors.assetType?.message;
@@ -231,10 +200,10 @@ export function CreativeStep({ form, placement }: { form: Form; placement?: Plac
                   if (types.length > 1) form.setValue("assetType", "", revalidate);
                   return;
                 }
-                // The asset type follows the uploaded file; a placement only takes certain types.
+                // The asset type follows the uploaded file; an ad type only takes certain types.
                 const type = assetTypeOf(file);
                 if (!type || !types.includes(type)) {
-                  form.setError("asset", { message: `This placement takes ${typesText(types) || "an image or video"} only.` });
+                  form.setError("asset", { message: `This ad type takes ${typesText(types) || "an image or video"} only.` });
                   return;
                 }
                 field.onChange(file);
@@ -243,9 +212,9 @@ export function CreativeStep({ form, placement }: { form: Form; placement?: Plac
               }}
             />
             <Help>
-              {placement
-                ? `${placement.label} · ${typesText(types)}${field.value instanceof File ? ` · ${field.value.name}` : ""}`
-                : "Choose a placement in step 1 first."}
+              {types.length
+                ? `${adTypeLabel(adType)} · ${typesText(types)}${field.value instanceof File ? ` · ${field.value.name}` : ""}`
+                : "Choose an ad type in step 1 first."}
             </Help>
             {assetError && <Help error>{assetError}</Help>}
           </div>
@@ -481,10 +450,9 @@ const shortLink = (link: string) => link.replace(/^https?:\/\//i, "").replace(/\
 const adTypeLabel = (value: string) => AD_TYPE_OPTIONS.find((o) => o.value === value)?.label ?? "";
 
 /* Step 5 — Review: everything at a glance before paying. */
-export function ReviewStep({ form, advertiserName, placementLabel, summary }: {
+export function ReviewStep({ form, advertiserName, summary }: {
   form: Form;
   advertiserName: string;
-  placementLabel: string;
   summary: PackageSummary;
 }) {
   const v = form.watch();
@@ -493,7 +461,7 @@ export function ReviewStep({ form, advertiserName, placementLabel, summary }: {
   const items = [
     { label: "Advertiser", value: advertiserName },
     { label: "Campaign", value: v.name },
-    { label: "Ad", value: [adTypeLabel(v.adType), placementLabel].filter(Boolean).join(" · ") },
+    { label: "Ad", value: adTypeLabel(v.adType) },
     { label: "Audience", value: [gender, ages].filter(Boolean).join(", ") },
     {
       label: "Runs",

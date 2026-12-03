@@ -11,7 +11,7 @@ import { useAdApproveCommand } from "../../../Composable/Command/content/ads/use
 import { useAdRejectCommand } from "../../../Composable/Command/content/ads/useAdRejectCommand";
 import { OBJECTIVE_LABELS } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 import { StatusBadge } from "../../Common/status_badge";
-import { placementLabel } from "../../Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "./ad_formats";
 import { ownerName, paidSplit, pts, runDates, runProgress, tileColor } from "./column";
 import { ExtendDialog } from "./campaign_extensions";
 import PaymentDialog from "../Payment/payment_dialog";
@@ -65,7 +65,7 @@ export function AdSidePanel({ ad, onClose }: { ad: AdResponse | null; onClose: (
                         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                             <StatusBadge status={ad.status} className="self-start" />
                             <SheetTitle className="text-[19px] font-semibold">{campaign.name}</SheetTitle>
-                            <SheetDescription className="text-[13px]">{ownerName(ad)} · {placementLabel(ad.placementKey)}</SheetDescription>
+                            <SheetDescription className="text-[13px]">{ownerName(ad)} · {adTypeLabel(ad.adType)}</SheetDescription>
                         </div>
                         <AdsActions {...ad} />
                     </div>
@@ -79,7 +79,7 @@ export function AdSidePanel({ ad, onClose }: { ad: AdResponse | null; onClose: (
                             </div>
                         ) : (
                             <div className="flex h-[180px] flex-col justify-end gap-2 rounded-[14px] p-[18px] text-white" style={{ background: tileColor(ad.id) }}>
-                                <span className="text-xs opacity-80">{placementLabel(ad.placementKey)} preview</span>
+                                <span className="text-xs opacity-80">{adTypeLabel(ad.adType)} preview</span>
                                 <span className="text-lg font-semibold">{campaign.name}</span>
                                 <span className="self-start rounded-lg bg-white px-3 py-1.5 text-[13px] font-medium text-zinc-900">Learn more</span>
                             </div>

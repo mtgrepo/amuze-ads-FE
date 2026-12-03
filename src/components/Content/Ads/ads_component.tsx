@@ -26,7 +26,8 @@ import type { AdResponse } from "../../../dto/response/content/adResponse";
 import { EXTENDABLE_CAMPAIGN_STATUSES } from "../../../dto/response/campaignExtension/campaignExtensionResponse";
 import { TablePagination } from "../../Common/Pagination/table_pagination";
 import { statusLabel } from "../../../lib/status";
-import { daysUntil, placementLabel } from "../../Dashboard/admin/dashboard_utils";
+import { daysUntil } from "../../Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "./ad_formats";
 import { useBulkReviewCommand } from "../../../Composable/Command/content/ads/useBulkReviewCommand";
 import { downloadExcel, excelSheet, type ExcelColumn } from "@/lib/excel";
 import { RejectReasonDialog } from "../../Common/reject_reason_dialog";
@@ -51,10 +52,10 @@ const isView = (value: string | null): value is View => VIEWS.some((v) => v.key 
 
 const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n);
 
-type FilterKey = "advertiser" | "placement" | "package";
+type FilterKey = "advertiser" | "adType" | "package";
 const FILTERS: { key: FilterKey; label: string; value: (ad: AdResponse) => string }[] = [
   { key: "advertiser", label: "Advertiser", value: (ad) => ownerName(ad) },
-  { key: "placement", label: "Placement", value: (ad) => placementLabel(ad.placementKey) },
+  { key: "adType", label: "Ad type", value: (ad) => adTypeLabel(ad.adType) },
   { key: "package", label: "Package", value: (ad) => ad.adSet.campaign.packageName },
 ];
 
@@ -109,8 +110,7 @@ const AD_COLUMNS: ExcelColumn<AdResponse>[] = [
   { header: "Ad", value: (ad) => ad.adSet.campaign.name },
   { header: "Advertiser", value: (ad) => ownerName(ad) },
   { header: "Status", value: (ad) => statusLabel(ad.status) },
-  { header: "Placement", value: (ad) => placementLabel(ad.placementKey) },
-  { header: "Ad type", value: (ad) => ad.adType },
+  { header: "Ad type", value: (ad) => adTypeLabel(ad.adType) },
   { header: "Audience", value: (ad) => GENDER_LABEL[ad.adSet.gender] ?? ad.adSet.gender },
   { header: "Age from", value: (ad) => ad.adSet.ageMin, format: "number" },
   { header: "Age to", value: (ad) => ad.adSet.ageMax, format: "number" },
@@ -142,7 +142,7 @@ export function AdComponent({ data }: { data: AdResponse[] }) {
 
   const [now] = React.useState(() => Date.now());
   const [search, setSearch] = React.useState("");
-  const [filters, setFilters] = React.useState<Record<FilterKey, string | null>>({ advertiser: null, placement: null, package: null });
+  const [filters, setFilters] = React.useState<Record<FilterKey, string | null>>({ advertiser: null, adType: null, package: null });
   const [rowSelection, setRowSelection] = React.useState<Record<string, boolean>>({});
   const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: 10 });
   const [openId, setOpenId] = React.useState<string | null>(null);

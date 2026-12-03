@@ -8,19 +8,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAdminOverviewQuery } from "../../Composable/Query/dailyAdStats/useAdminOverviewQuery";
 import { useAdminTrendQuery } from "../../Composable/Query/dailyAdStats/useAdminTrendQuery";
 import { useAdvertiserOptionsQuery } from "../../Composable/Query/dailyAdStats/useAdvertiserOptionsQuery";
-import { usePlacementBreakdownQuery } from "../../Composable/Query/dailyAdStats/usePlacementBreakdownQuery";
+import { useAdTypeBreakdownQuery } from "../../Composable/Query/dailyAdStats/useAdTypeBreakdownQuery";
 import { useAdDetailQuery } from "../../Composable/Query/content/useAdDetailQuery";
-import type { DemographicRow, PlacementBreakdownItem } from "../../dto/response/dailyAdStats/dailyAdStatsResponse";
+import type { AdTypeBreakdownItem, DemographicRow } from "../../dto/response/dailyAdStats/dailyAdStatsResponse";
 import type { AdResponse } from "../../dto/response/content/adResponse";
 import { useDemographicsQuery } from "../../Composable/Query/dailyAdStats/useDemographicsQuery";
 import { useAdListQuery } from "../../Composable/Query/content/useAdListQuery";
 import { AudienceCards } from "../../components/Performance/audience_cards";
-import { placementLabel, eachDay, parseLocalDate, priorRange, type DateRange } from "../../components/Dashboard/admin/dashboard_utils";
+import { eachDay, parseLocalDate, priorRange, type DateRange } from "../../components/Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "../../components/Content/Ads/ad_formats";
 import { AdFilter } from "../../components/Performance/ad_filter";
 import { RangeControl, type RangeKey } from "../../components/Performance/range_control";
 import { TotalsTrend } from "../../components/Performance/totals_trend";
 import { FunnelCard } from "../../components/Performance/funnel_card";
-import { PlacementTable } from "../../components/Performance/placement_table";
+import { AdTypeTable } from "../../components/Performance/ad_type_table";
 import { DayTable } from "../../components/Performance/day_table";
 import { CRUMB_TRIGGER, groupLabel, rangeForDays, toDayTotals, type DayTotals, type Metric } from "../../components/Performance/performance_types";
 import { downloadExcel, excelSheet, type ExcelColumn } from "@/lib/excel";
@@ -43,8 +44,8 @@ const DAY_COLUMNS: ExcelColumn<DayTotals>[] = [
     { header: "Engagements", value: (d) => d.engagements, format: "number" },
 ];
 
-const PLACEMENT_COLUMNS: ExcelColumn<PlacementBreakdownItem>[] = [
-    { header: "Placement", value: (p) => placementLabel(p.placementKey) },
+const AD_TYPE_COLUMNS: ExcelColumn<AdTypeBreakdownItem>[] = [
+    { header: "Ad type", value: (p) => adTypeLabel(p.adType) },
     { header: "Impressions", value: (p) => p.impressions, format: "number" },
     { header: "Reach", value: (p) => p.reach, format: "number" },
     { header: "Clicks", value: (p) => p.clicks, format: "number" },
@@ -67,7 +68,7 @@ const TARGETING_COLUMNS: ExcelColumn<AdResponse>[] = [
     { header: "Ad", value: (ad) => ad.adSet.campaign.name },
     { header: "Advertiser", value: (ad) => ad.adSet.campaign.advertiser?.name ?? "" },
     { header: "Status", value: (ad) => ad.status },
-    { header: "Placement", value: (ad) => placementLabel(ad.placementKey) },
+    { header: "Ad type", value: (ad) => adTypeLabel(ad.adType) },
     { header: "Targets gender", value: (ad) => groupLabel(ad.adSet.gender) },
     { header: "Targets age from", value: (ad) => ad.adSet.ageMin, format: "number" },
     { header: "Targets age to", value: (ad) => ad.adSet.ageMax, format: "number" },
@@ -75,10 +76,10 @@ const TARGETING_COLUMNS: ExcelColumn<AdResponse>[] = [
     { header: "Clicks (all time)", value: (ad) => ad.totalClicks ?? 0, format: "number" },
 ];
 
-async function downloadReport(days: DayTotals[], placements: PlacementBreakdownItem[], byAge: DemographicRow[], byGender: DemographicRow[], ads: AdResponse[], range: DateRange) {
+async function downloadReport(days: DayTotals[], adTypes: AdTypeBreakdownItem[], byAge: DemographicRow[], byGender: DemographicRow[], ads: AdResponse[], range: DateRange) {
     const done = await downloadExcel(`performance-${range.from}-to-${range.to}`, [
         excelSheet("Day by day", DAY_COLUMNS, [...days].reverse()),
-        excelSheet("By placement", PLACEMENT_COLUMNS, placements),
+        excelSheet("By ad type", AD_TYPE_COLUMNS, adTypes),
         excelSheet("By age", demographicColumns("Age"), byAge),
         excelSheet("By gender", demographicColumns("Gender"), byGender),
         excelSheet("Ads and targeting", TARGETING_COLUMNS, ads),
@@ -117,7 +118,7 @@ export default function DailyAdStats() {
     const { overviewData: priorOverview } = useAdminOverviewQuery(prior.from, prior.to, scopeId, adId);
     const { trendData } = useAdminTrendQuery(range.from, range.to, scopeId, adId);
     const { trendData: priorTrend } = useAdminTrendQuery(prior.from, prior.to, scopeId, adId);
-    const { placementData, isLoading: placementsLoading } = usePlacementBreakdownQuery(range.from, range.to, scopeId);
+    const { adTypeData, isLoading: adTypesLoading } = useAdTypeBreakdownQuery(range.from, range.to, scopeId);
 
     const { byAge, byGender, isLoading: audienceLoading } = useDemographicsQuery(range.from, range.to, scopeId, adId);
     // For the report's targeting sheet: the ads in view (one, if one is picked).
@@ -128,10 +129,10 @@ export default function DailyAdStats() {
     const current = toDayTotals(eachDay(range), trendData);
     const previous = toDayTotals(eachDay(prior), priorTrend);
 
-    // The placement endpoint can't narrow to one ad; a single ad runs in one placement, so its totals are that row.
-    const placements: PlacementBreakdownItem[] = adId
-        ? (overviewData && adDetail?.placementKey && overviewData.totalImpressions ? [{
-            placementKey: adDetail.placementKey,
+    // The ad type endpoint can't narrow to one ad; a single ad has one type, so its totals are that row.
+    const adTypes: AdTypeBreakdownItem[] = adId
+        ? (overviewData && adDetail?.adType && overviewData.totalImpressions ? [{
+            adType: adDetail.adType,
             impressions: overviewData.totalImpressions,
             reach: overviewData.totalReach,
             clicks: overviewData.totalClicks,
@@ -139,7 +140,7 @@ export default function DailyAdStats() {
             completions: overviewData.totalCompletions,
             engagements: overviewData.totalEngagements,
         }] : [])
-        : placementData;
+        : adTypeData;
 
     return (
         <div className="flex w-full min-w-0 flex-col gap-5 px-4 py-6 lg:px-6">
@@ -188,7 +189,7 @@ export default function DailyAdStats() {
                     <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-foreground/80">
                         <Checkbox checked={compare} onCheckedChange={(v) => setCompare(!!v)} /> Compare with previous period
                     </label>
-                    <Button variant="outline" className="bg-card" onClick={() => void downloadReport(current, placements, byAge, byGender, reportAds, range)}>Download report</Button>
+                    <Button variant="outline" className="bg-card" onClick={() => void downloadReport(current, adTypes, byAge, byGender, reportAds, range)}>Download report</Button>
                 </div>
             </header>
 
@@ -206,7 +207,7 @@ export default function DailyAdStats() {
 
             <div className="flex flex-wrap items-stretch gap-4">
                 <FunnelCard totals={overviewData} isLoading={isLoading} />
-                <PlacementTable rows={placements} isLoading={adId ? isLoading : placementsLoading} />
+                <AdTypeTable rows={adTypes} isLoading={adId ? isLoading : adTypesLoading} />
             </div>
 
             <AudienceCards

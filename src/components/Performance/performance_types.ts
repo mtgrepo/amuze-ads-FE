@@ -55,7 +55,7 @@ export function toDayTotals(days: string[], trend: AdminTrendItem[]): DayTotals[
 /** The filter-path select boxes (advertiser › client › ad). */
 export const CRUMB_TRIGGER = "h-9 max-w-60 rounded-[9px] bg-card text-[13px] font-medium";
 
-/** Table header / cell classes shared by the placement and day tables. */
+/** Table header / cell classes shared by the ad type and day tables. */
 export const TH = "whitespace-nowrap border-b px-3 py-[9px] text-right text-xs font-medium text-muted-foreground";
 export const TD = "border-b border-border/60 px-3 py-[9px] text-right";
 

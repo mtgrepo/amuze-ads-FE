@@ -4,7 +4,7 @@ export interface AttentionItem {
     advertiserName: string;
     agencyName: string | null;
     adId: string;
-    placementKey: string;
+    adType: string;
     totalClicks: number;
     totalWatches: number;
 }

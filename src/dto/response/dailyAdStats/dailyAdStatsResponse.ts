@@ -28,7 +28,7 @@ export interface TopAdItem {
     endDate: string;
     advertiserName: string;
     agencyName: string | null;
-    placementKey: string;
+    adType: string;
     /** Campaign status, e.g. active, paused, expired. */
     status: string;
     totalImpressions: number;
@@ -39,8 +39,8 @@ export interface TopAdItem {
     totalCompletions: number;
 }
 
-export interface PlacementBreakdownItem {
-    placementKey: string;
+export interface AdTypeBreakdownItem {
+    adType: string;
     impressions: number;
     reach: number;
     clicks: number;

@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import type { AdResponse } from "../../../dto/response/content/adResponse";
 import { StatusBadge } from "../../Common/status_badge";
 import { AdRowActions } from "./ad_row_actions";
-import { parseLocalDate, placementLabel } from "../../Dashboard/admin/dashboard_utils";
+import { parseLocalDate } from "../../Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "./ad_formats";
 
 const GENDER: Record<string, string> = { all: "Everyone", male: "Men", female: "Women" };
 // Age bars are drawn on a 13–65 scale; older limits fill to the end.
@@ -101,9 +102,9 @@ export function adColumns(onOpen: (ad: AdResponse) => void): ColumnDef<AdRespons
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
         {
-            id: "placement",
-            header: "Placement",
-            cell: ({ row }) => <span className="whitespace-nowrap text-foreground/80">{placementLabel(row.original.placementKey)}</span>,
+            id: "adType",
+            header: "Ad type",
+            cell: ({ row }) => <span className="whitespace-nowrap text-foreground/80">{adTypeLabel(row.original.adType)}</span>,
         },
         {
             id: "audience",
