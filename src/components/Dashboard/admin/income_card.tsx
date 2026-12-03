@@ -5,7 +5,7 @@ import { compactNumber, percentChange, type DateRange } from "./dashboard_utils"
 
 function Stat({ label, value, change, note }: { label: string; value: number; change?: number | null; note: string }) {
     return (
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1 bg-card px-4 py-3.5 rounded-lg border">
             <span className="text-xs text-muted-foreground">{label}</span>
             <span className="font-mono text-[22px] font-medium tabular-nums" title={`${value.toLocaleString()} MMK`}>
                 {compactNumber(value)} <span className="text-sm text-muted-foreground">MMK</span>
@@ -25,7 +25,7 @@ export function IncomeCard({ range, previousLabel }: { range: DateRange; previou
     const { income, isLoading } = useIncomeQuery(range.from, range.to);
 
     return (
-        <section aria-labelledby="income" className="flex min-w-0 flex-col gap-3.5 rounded-xl border bg-card px-5 py-[18px]">
+        <section aria-labelledby="income" className="flex min-w-0 flex-col gap-3.5 py-[5px]">
             <div className="flex items-center justify-between gap-3">
                 <h2 id="income" className="text-[15px] font-semibold">Income</h2>
                 <Link to="/income" className="text-[13px] text-primary hover:underline">Full income report →</Link>

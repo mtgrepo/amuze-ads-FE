@@ -1,11 +1,12 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Banknote, CalendarPlus, ChevronLeft, ChevronRight, Gift, Megaphone, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { POINT_TYPE_LABELS, type AdminLedgerEntry } from "../../../dto/response/points/pointsResponse";
 import type { TransactionResponse } from "../../../dto/response/transactions/transactionResponse";
 import { downloadExcel, excelSheet, type ExcelColumn } from "@/lib/excel";
+import { adminAmount, isMoneyIn } from "./adminAmount";
 
 const DAY = 86_400_000;
 const DAYS_STEP = 7;
@@ -27,7 +28,6 @@ const kindOf = (e: AdminLedgerEntry): Kind =>
             : "topup";
 
 const num = (v: number) => Math.abs(v).toLocaleString("en-US");
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${num(v)}`;
 const time = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const monthOf = (at: string) => {
     const d = new Date(at);
@@ -71,17 +71,36 @@ const LEDGER_COLUMNS: ExcelColumn<LedgerRow>[] = [
     { header: "Wallet", value: ({ e }) => e.advertiser?.name ?? "" },
     { header: "Type", value: ({ e }) => POINT_TYPE_LABELS[e.type] ?? e.type },
     { header: "What", value: ({ what }) => what },
-    { header: "Points", value: ({ e }) => Number(e.amount), format: "number" },
+    { header: "Money in (MMK)", value: ({ e }) => (isMoneyIn(e.type) ? Number(e.amount) : ""), format: "number" },
+    { header: "Points used", value: ({ e }) => (e.type === "spend" ? Math.abs(Number(e.amount)) : ""), format: "number" },
+    { header: "Points returned", value: ({ e }) => (e.type === "refund" ? Number(e.amount) : ""), format: "number" },
+    { header: "Bonus points", value: ({ e }) => (e.type === "admin_bonus" ? Number(e.amount) : ""), format: "number" },
     { header: "Balance after", value: ({ e }) => Number(e.balanceAfter), format: "number" },
     { header: "Payment method", value: ({ method }) => method ?? "" },
     { header: "Note", value: ({ e }) => e.note ?? "" },
 ];
 
-function Total({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: "in" | "out" }) {
+/** Only money in is coloured; points moving between a wallet and its ads stay neutral. */
+function Icon({ e }: { e: AdminLedgerEntry }) {
+    const Glyph = isMoneyIn(e.type) ? Banknote
+        : e.type === "admin_bonus" ? Gift
+            : e.type === "refund" ? Undo2
+                : e.referenceType === "campaign_extension" ? CalendarPlus : Megaphone;
+    return (
+        <span aria-hidden="true" className={cn(
+            "inline-flex size-8 flex-none items-center justify-center rounded-full",
+            isMoneyIn(e.type) ? "bg-success-soft text-success-soft-foreground" : "bg-muted text-muted-foreground"
+        )}>
+            <Glyph className="size-4" />
+        </span>
+    );
+}
+
+function Total({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: "in" }) {
     return (
         <div className="flex flex-[1_1_200px] flex-col gap-1 rounded-[14px] border bg-card px-4 py-3.5">
             <span className="text-xs text-muted-foreground">{label}</span>
-            <span className={cn("font-mono text-[22px] font-medium tabular-nums", tone === "in" && "text-success", tone === "out" && "text-destructive")}>{value}</span>
+            <span className={cn("font-mono text-[22px] font-medium tabular-nums", tone === "in" && "text-success")}>{value}</span>
             <span className="text-xs text-muted-foreground">{sub}</span>
         </div>
     );
@@ -102,9 +121,12 @@ export function TransactionComponent({ entries, payments }: { entries: AdminLedg
     }), [entries, methods]);
 
     const week = rows.filter((r) => new Date(r.e.createdAt).getTime() >= now - 7 * DAY);
-    const inWeek = week.reduce((s, r) => s + Math.max(0, Number(r.e.amount)), 0);
-    const outWeek = week.reduce((s, r) => s + Math.min(0, Number(r.e.amount)), 0);
-    const net = inWeek + outWeek;
+    const weekSum = (match: (e: AdminLedgerEntry) => boolean) =>
+        week.reduce((s, r) => s + (match(r.e) ? Math.abs(Number(r.e.amount)) : 0), 0);
+    const moneyWeek = weekSum((e) => isMoneyIn(e.type));
+    const usedWeek = weekSum((e) => e.type === "spend");
+    const returnedWeek = weekSum((e) => e.type === "refund");
+    const bonusWeek = weekSum((e) => e.type === "admin_bonus");
 
     // Months with activity, newest first, so the arrows never land on an empty one.
     const months = [...new Set(rows.map((r) => monthOf(r.e.createdAt)))].sort().reverse();
@@ -115,16 +137,16 @@ export function TransactionComponent({ entries, payments }: { entries: AdminLedg
     const goToMonth = (key: string) => { setMonthKey(key); setDayLimit(DAYS_STEP); };
 
     const shown = rows.filter((r) => monthOf(r.e.createdAt) === month && (type === "all" || r.kind === type));
-    const days: { key: string; label: string; sum: number; items: typeof rows }[] = [];
+    const days: { key: string; label: string; money: number; items: typeof rows }[] = [];
     for (const r of shown) {
         const d = new Date(r.e.createdAt);
         const key = dayKey(d);
         let day = days[days.length - 1];
-        if (!day || day.key !== key) { day = { key, label: dayLabel(d, now), sum: 0, items: [] }; days.push(day); }
-        day.sum += Number(r.e.amount);
+        if (!day || day.key !== key) { day = { key, label: dayLabel(d, now), money: 0, items: [] }; days.push(day); }
+        if (isMoneyIn(r.e.type)) day.money += Number(r.e.amount);
         day.items.push(r);
     }
-    // Whole days only, so a day's net always covers all of that day.
+    // Whole days only, so a day's money total always covers all of that day.
     const visibleDays = days.slice(0, dayLimit);
     const entriesShown = visibleDays.reduce((sum, d) => sum + d.items.length, 0);
     const daysLeft = days.length - visibleDays.length;
@@ -135,15 +157,16 @@ export function TransactionComponent({ entries, payments }: { entries: AdminLedg
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
                     <h1 className="text-[26px] font-semibold tracking-tight">Transactions</h1>
-                    <p className="text-muted-foreground">Every point in and out, newest first.</p>
+                    <p className="text-muted-foreground">Money received and points used, newest first.</p>
                 </div>
                 <Button variant="outline" className="bg-card" onClick={() => void downloadExcel(`transactions-${month ?? "all"}`, [excelSheet(month ? monthName(month) : "Transactions", LEDGER_COLUMNS, shown)])} disabled={shown.length === 0}>Export Excel</Button>
             </header>
 
             <section aria-label="This period" className="flex flex-wrap gap-3">
-                <Total label="In · last 7 days" value={signed(inWeek)} sub="top-ups and refunds" tone="in" />
-                <Total label="Out · last 7 days" value={signed(outWeek)} sub="ad payments and extensions" tone="out" />
-                <Total label="Net" value={signed(net)} sub={`${net >= 0 ? "more" : "fewer"} points held than a week ago`} />
+                <Total label="Money in · last 7 days" value={`+${num(moneyWeek)} MMK`} sub="points bought and paid top-ups" tone="in" />
+                <Total label="Points used · last 7 days" value={num(usedWeek)} sub="ad payments and extensions" />
+                <Total label="Points returned · last 7 days" value={num(returnedWeek)} sub="refunds to wallets" />
+                <Total label="Bonus points · last 7 days" value={num(bonusWeek)} sub="free, no money received" />
             </section>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -187,28 +210,22 @@ export function TransactionComponent({ entries, payments }: { entries: AdminLedg
                     <div key={d.key}>
                         <div className="flex justify-between border-b bg-muted/40 px-[18px] py-2.5 text-xs text-muted-foreground">
                             <span className="font-medium text-foreground/80">{d.label}</span>
-                            <span className="font-mono tabular-nums">net {signed(d.sum)}</span>
+                            {d.money > 0 && <span className="font-mono tabular-nums text-success">+{num(d.money)} MMK in</span>}
                         </div>
                         {d.items.map(({ e, what, method }) => {
-                            const amount = Number(e.amount);
-                            const plus = amount > 0;
+                            const shownAmount = adminAmount(e.type, Number(e.amount));
                             const at = new Date(e.createdAt);
                             return (
                                 <Link key={e.id} to={`/transactions/${e.id}`} className="flex flex-wrap items-center gap-3.5 border-b px-[18px] py-3 last:border-b-0 hover:bg-muted/40">
-                                    <span aria-hidden="true" className={cn(
-                                        "inline-flex size-8 flex-none items-center justify-center rounded-full font-semibold",
-                                        plus ? "bg-success-soft text-success-soft-foreground" : "bg-destructive-soft text-destructive-soft-foreground"
-                                    )}>
-                                        {plus ? "+" : "−"}
-                                    </span>
+                                    <Icon e={e} />
                                     <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
                                         <span className="font-medium">{what}</span>
                                         <span className="text-xs text-muted-foreground">
                                             {e.advertiser?.name ?? "—"} · {time(at)}{e.type === "admin_paid" && method ? ` · ${method}` : ""}
                                         </span>
                                     </div>
-                                    <span className={cn("w-[130px] text-right font-mono font-medium tabular-nums", plus ? "text-success" : "text-destructive")}>
-                                        {signed(amount)} pts
+                                    <span className={cn("w-[150px] text-right font-mono font-medium tabular-nums", shownAmount.money ? "text-success" : "text-foreground/80")}>
+                                        {shownAmount.text}
                                     </span>
                                     <span className="w-[130px] text-right font-mono text-xs tabular-nums text-muted-foreground">bal. {num(Number(e.balanceAfter))}</span>
                                 </Link>
