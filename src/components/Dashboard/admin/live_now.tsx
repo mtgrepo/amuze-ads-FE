@@ -6,7 +6,8 @@ import { getCampaignObjectives } from "../../../http/apis/campaignObjective/camp
 import type { AdResponse } from "../../../dto/response/content/adResponse";
 import type { ObjectiveProgress } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 import { runProgress } from "../../Content/Ads/column";
-import { daysUntil, isLiveToday, placementLabel } from "./dashboard_utils";
+import { daysUntil, isLiveToday } from "./dashboard_utils";
+import { adTypeLabel } from "../../Content/Ads/ad_formats";
 
 const dateOnly = (value: Date | string) => String(value).slice(0, 10);
 
@@ -66,7 +67,7 @@ export function LiveNow() {
                             <div className="absolute -inset-y-[3px] w-0.5 rounded-sm bg-foreground" style={{ left: `${time}%` }} title="Time used" />
                         </div>
                         <div className="flex justify-between gap-2.5 text-xs text-muted-foreground">
-                            <span className="truncate">{c.advertiser?.name} · {placementLabel(ad.placementKey)}</span>
+                            <span className="truncate">{c.advertiser?.name} · {adTypeLabel(ad.adType)}</span>
                             <span className="whitespace-nowrap font-mono">{left <= 0 ? "Last day" : `${left} ${left === 1 ? "day" : "days"} left`}</span>
                         </div>
                     </div>

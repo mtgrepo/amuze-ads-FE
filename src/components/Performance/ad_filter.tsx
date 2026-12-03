@@ -1,7 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAdListQuery } from "../../Composable/Query/content/useAdListQuery";
 import type { AdResponse } from "../../dto/response/content/adResponse";
-import { placementLabel } from "../Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "../Content/Ads/ad_formats";
 import { CRUMB_TRIGGER } from "./performance_types";
 
 const ALL = "all";
@@ -31,7 +31,7 @@ export function AdFilter({ scopeId, value, selectedName, onChange }: {
                 {selectedMissing && <SelectItem value={value}>{selectedName ?? "Selected ad"}</SelectItem>}
                 {ads.map((ad) => (
                     <SelectItem key={ad.id} value={ad.id}>
-                        {ad.adSet?.campaign?.name}<span className="text-muted-foreground"> · {placementLabel(ad.placementKey)}</span>
+                        {ad.adSet?.campaign?.name}<span className="text-muted-foreground"> · {adTypeLabel(ad.adType)}</span>
                     </SelectItem>
                 ))}
             </SelectContent>

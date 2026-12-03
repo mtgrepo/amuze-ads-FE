@@ -6,7 +6,6 @@ export interface AdResponse {
     adSetId: string,
     adCreativeId: string,
     adType: string,
-    placementKey: string,
     status: string,
     /** Running totals since the ad started. */
     totalImpressions?: number,

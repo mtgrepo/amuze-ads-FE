@@ -71,11 +71,6 @@ export function percentChange(current: number, previous: number): number | null 
     return Math.round(((current - previous) / previous) * 100);
 }
 
-export function placementLabel(key: string): string {
-    const label = key.replace(/_/g, " ");
-    return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
 /**
  * Live means showing in the app today: approved and paid (status active) and between its start and end dates,
  * the same rule ad serving uses. An approved ad that starts next week isn't live yet.

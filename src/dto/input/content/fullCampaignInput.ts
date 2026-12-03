@@ -14,5 +14,4 @@ export interface FullCampaignInput {
     ageMax: number;
     gender: string;
     adType: string;
-    placementKey: string;
 }

@@ -13,7 +13,8 @@ import { useWalletQuery } from "../../../Composable/Query/points/useWalletQuery"
 import { useApproveExtensionCommand } from "../../../Composable/Command/campaignExtension/useApproveExtensionCommand";
 import { useRejectExtensionCommand } from "../../../Composable/Command/campaignExtension/useRejectExtensionCommand";
 import { StatusBadge } from "../../Common/status_badge";
-import { parseLocalDate, placementLabel, rate, toLocalDateString } from "../../Dashboard/admin/dashboard_utils";
+import { parseLocalDate, rate, toLocalDateString } from "../../Dashboard/admin/dashboard_utils";
+import { adTypeLabel } from "./ad_formats";
 import BudgetForm from "./budget_form";
 import { ExtendDialog } from "./campaign_extensions";
 import PaymentDialog from "../Payment/payment_dialog";
@@ -174,7 +175,7 @@ export default function AdDetails({ data }: { data: AdResponse }) {
                             ) : <StatusBadge status={status} />}
                         </div>
                         <span className="text-muted-foreground">
-                            {advertiser?.name} · <span className="capitalize">{data.adType}</span> · {placementLabel(data.placementKey)}
+                            {advertiser?.name} · {adTypeLabel(data.adType)}
                             {data.createdAt && <> · created {format(new Date(data.createdAt), "d MMM")}</>}
                         </span>
                     </div>

@@ -4,9 +4,9 @@ import { ArrowLeft, Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { statusLabel } from "@/lib/status";
 import type { LedgerEntryDetail, PointLedgerType } from "../../../dto/response/points/pointsResponse";
+import { adminAmount } from "./adminAmount";
 
 const num = (v: number) => Math.abs(v).toLocaleString("en-US");
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${num(v)}`;
 const dateTime = (at: string) =>
     new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 /** Date-only columns come as "2026-11-17"; read them as that calendar day, not UTC midnight. */
@@ -28,6 +28,11 @@ function entryTitle(type: PointLedgerType, referenceType: string | null): string
         case "refund": return ext ? "Extension refund" : "Refund";
         default: return type;
     }
+}
+
+function AdminAmount({ type, amount }: { type: PointLedgerType; amount: number }) {
+    const a = adminAmount(type, amount);
+    return <span className={cn("font-mono font-medium tabular-nums", a.money ? "text-success" : "text-foreground/80")}>{a.text}</span>;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -63,8 +68,7 @@ function CopyId({ id }: { id: string }) {
 /** One transaction: what it was, the balance it moved, and the ad, extension or payment behind it. */
 export function TransactionDetailComponent({ detail }: { detail: LedgerEntryDetail }) {
     const { entry, wallet, payment, campaign, extension, admin, related } = detail;
-    const amount = Number(entry.amount);
-    const plus = amount > 0;
+    const shownAmount = adminAmount(entry.type, Number(entry.amount));
     // The ad may have been deleted since; the note still names it.
     const noteIsAdName = !!campaign && entry.note === campaign.name;
 
@@ -79,8 +83,8 @@ export function TransactionDetailComponent({ detail }: { detail: LedgerEntryDeta
                     <h1 className="text-[26px] font-semibold tracking-tight">{entryTitle(entry.type, entry.referenceType)}</h1>
                     <p className="text-muted-foreground">{dateTime(entry.createdAt)}</p>
                 </div>
-                <span className={cn("font-mono text-[28px] font-medium tabular-nums", plus ? "text-success" : "text-destructive")}>
-                    {signed(amount)} pts
+                <span className={cn("font-mono text-[28px] font-medium tabular-nums", shownAmount.money ? "text-success" : "text-foreground/80")}>
+                    {shownAmount.text}
                 </span>
             </header>
 
@@ -148,7 +152,7 @@ export function TransactionDetailComponent({ detail }: { detail: LedgerEntryDeta
                                     <span className="font-medium">{entryTitle(r.type, entry.referenceType)}</span>
                                     <span className="text-xs text-muted-foreground">{dateTime(r.createdAt)}</span>
                                 </div>
-                                <span className={cn("font-mono font-medium tabular-nums", r.amount > 0 ? "text-success" : "text-destructive")}>{signed(r.amount)} pts</span>
+                                <AdminAmount type={r.type} amount={Number(r.amount)} />
                             </Link>
                         ))}
                     </div>

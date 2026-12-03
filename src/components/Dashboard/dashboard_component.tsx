@@ -11,7 +11,7 @@ import { NeedsYou } from "./admin/needs_you"
 import { MetricTiles } from "./admin/metric_tiles"
 import { DeliveryCard } from "./admin/delivery_card"
 import { LiveNow } from "./admin/live_now"
-import { PlacementsCard } from "./admin/placements_card"
+import { AdTypesCard } from "./admin/ad_types_card"
 import { ActivityPanel } from "./admin/activity_panel"
 import { IncomeCard } from "./admin/income_card"
 import { CommandPalette } from "./admin/command_palette"
@@ -101,7 +101,7 @@ export default function DashboardComponent() {
       </div>
 
       <div className="flex flex-wrap items-stretch gap-4">
-        <div className="min-w-0 flex-[1_1_380px]"><PlacementsCard range={range} /></div>
+        <div className="min-w-0 flex-[1_1_380px]"><AdTypesCard range={range} /></div>
         <div className="min-w-0 flex-[1_1_380px]"><ActivityPanel /></div>
       </div>
     </div>

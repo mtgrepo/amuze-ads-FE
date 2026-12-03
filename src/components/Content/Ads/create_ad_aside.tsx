@@ -4,9 +4,8 @@ import { AD_TYPE_OPTIONS } from "./ad_formats";
 import { pts } from "./column";
 
 /** Phone mock-up of where the ad sits in the app, using the uploaded creative when there is one. */
-export function CreateAdPreview({ adType, placementLabel, title, link, asset }: {
+export function CreateAdPreview({ adType, title, link, asset }: {
   adType: string;
-  placementLabel?: string;
   title: string;
   link: string;
   asset?: File;
@@ -44,7 +43,7 @@ export function CreateAdPreview({ adType, placementLabel, title, link, asset }: 
         <div className="h-2.5 w-4/5 shrink-0 rounded-[5px] bg-foreground/10" />
       </div>
       <span className="text-xs text-muted-foreground">
-        {typeLabel ? [typeLabel, placementLabel].filter(Boolean).join(" · ") : "Pick an ad type to preview it"}
+        {typeLabel ?? "Pick an ad type to preview it"}
       </span>
     </section>
   );

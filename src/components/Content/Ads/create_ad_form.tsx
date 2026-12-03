@@ -13,7 +13,6 @@ import { useAdvertisersQuery } from "../../../Composable/Query/advertiser/useAdv
 import { useWalletQuery } from "../../../Composable/Query/points/useWalletQuery";
 import { useCreateFullCampaignCommand } from "../../../Composable/Command/content/campaign/useCreateFullCampaignCommand";
 import type { AdvertisersResponse } from "../../../dto/response/advertisers/advertisersResponse";
-import { DISPLAY_FORMATS } from "./ad_formats";
 import { summarize } from "./package_terms";
 import { billableObjectives, objectiveCost } from "./objective_terms";
 import { useObjectivePricesQuery } from "../../../Composable/Query/campaignObjective/useObjectivePricesQuery";
@@ -43,7 +42,6 @@ const formSchema = z
     ageMax: z.number({ message: "Age max is required." }).min(1, { message: "Age max must be at least 1." }),
     gender: z.string().min(1, { message: "Gender is required." }),
     adType: z.string().min(1, { message: "Ad type is required." }),
-    placementKey: z.string().min(1, { message: "Placement is required." }),
   });
 
 export type CreateAdValues = z.infer<typeof formSchema>;
@@ -57,7 +55,7 @@ export interface CreatedAd {
 export type CreateIntent = "pay" | "draft";
 
 const STEPS: { label: string; title: string; hint: string; fields: (keyof CreateAdValues)[] }[] = [
-  { label: "Campaign", title: "Who it is for and what kind of ad", hint: "Pick the advertiser, name the campaign and choose where the ad appears.", fields: ["advertiserId", "name", "adType", "placementKey"] },
+  { label: "Campaign", title: "Who it is for and what kind of ad", hint: "Pick the advertiser, name the campaign and choose the kind of ad.", fields: ["advertiserId", "name", "adType"] },
   { label: "Creative", title: "The image or video people see", hint: "Upload the creative and set where a tap takes people.", fields: ["creativeName", "destinationLink", "asset", "assetType"] },
   { label: "Audience", title: "Who should see it", hint: "Narrow by age and gender. Leave it wide if unsure.", fields: ["ageMin", "ageMax", "gender"] },
   { label: "Budget", title: "Package, schedule and objectives", hint: "Buy time with a package, then optionally add results on top.", fields: ["packageId", "packageQuantity", "startDate"] },
@@ -86,7 +84,6 @@ export default function CreateAdForm({
       ageMax: undefined,
       gender: "all",
       adType: "",
-      placementKey: "",
     },
   });
 
@@ -96,12 +93,9 @@ export default function CreateAdForm({
   const [intent, setIntent] = useState<CreateIntent | null>(null);
 
   const adType = form.watch("adType");
-  const placementKey = form.watch("placementKey");
   const assetType = form.watch("assetType");
   const advertiserId = form.watch("advertiserId");
 
-  const placements = DISPLAY_FORMATS[adType] ?? [];
-  const selectedPlacement = placements.find((placement) => placement.value === placementKey);
 
   const { advertisersList } = useAdvertisersQuery();
   const selectableAdvertisers: AdvertisersResponse[] = (advertisersList ?? []).filter(
@@ -248,8 +242,8 @@ export default function CreateAdForm({
             </div>
 
             <div className="flex flex-col gap-5 px-[26px] pt-5 pb-[26px]">
-              {step === 1 && <CampaignStep form={form} advertisers={selectableAdvertisers} placements={placements} />}
-              {step === 2 && <CreativeStep form={form} placement={selectedPlacement} />}
+              {step === 1 && <CampaignStep form={form} advertisers={selectableAdvertisers} />}
+              {step === 2 && <CreativeStep form={form} />}
               {step === 3 && <AudienceStep form={form} />}
               {step === 4 && (
                 <BudgetStep
@@ -266,7 +260,6 @@ export default function CreateAdForm({
                 <ReviewStep
                   form={form}
                   advertiserName={advertiser ? (advertiser.agency ? `${advertiser.agency.name} › ${advertiser.name}` : advertiser.name) : ""}
-                  placementLabel={selectedPlacement?.label ?? ""}
                   summary={packageSummary}
                 />
               )}
@@ -302,7 +295,6 @@ export default function CreateAdForm({
           <aside aria-label="Preview and cost" className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
             <CreateAdPreview
               adType={adType}
-              placementLabel={selectedPlacement?.label}
               title={form.watch("name")}
               link={form.watch("destinationLink")}
               asset={form.watch("asset") instanceof File ? form.watch("asset") : undefined}
