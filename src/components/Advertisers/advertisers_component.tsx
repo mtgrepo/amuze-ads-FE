@@ -186,9 +186,9 @@ export function AdvertisersComponent({ data }: { data: AdvertisersResponse[] }) 
                       <DropdownMenuContent align="end" aria-label="Advertiser actions" className="w-[200px] rounded-xl p-1.5">
                         <DropdownMenuItem asChild className="cursor-pointer px-3 py-[9px]"><Link to={`/advertisers/${a.id}`}>View details</Link></DropdownMenuItem>
                         <DropdownMenuItem className="cursor-pointer px-3 py-[9px]" onSelect={() => setDialogs({ edit: a.id })}>Edit</DropdownMenuItem>
-                        {kind !== "client" && (
+                        {/* {kind !== "client" && (
                           <DropdownMenuItem className="cursor-pointer px-3 py-[9px]" onSelect={() => setDialogs({ topUp: a.id })}>Add points</DropdownMenuItem>
-                        )}
+                        )} */}
                         {!a.verified && active && (
                           <DropdownMenuItem className="cursor-pointer px-3 py-[9px]" disabled={isPending} onSelect={() => verify(a)}>Mark as verified</DropdownMenuItem>
                         )}

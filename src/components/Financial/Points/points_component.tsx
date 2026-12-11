@@ -117,7 +117,7 @@ export function PointsComponent({ ledger, advertisers }: { ledger: PointsLedgerR
                             <TableHead className="h-auto w-[260px] px-3 py-2.5 text-xs font-medium text-muted-foreground">Balance</TableHead>
                             <TableHead className="h-auto px-3 py-2.5 text-right text-xs font-medium text-muted-foreground">Spent, last 30 days</TableHead>
                             <TableHead className="h-auto px-3 py-2.5 text-xs font-medium text-muted-foreground">Lasts about</TableHead>
-                            <TableHead className="h-auto px-3 py-2.5"><span className="sr-only">Actions</span></TableHead>
+                            {/* <TableHead className="h-auto px-3 py-2.5"><span className="sr-only">Actions</span></TableHead> */}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -141,9 +141,9 @@ export function PointsComponent({ ledger, advertisers }: { ledger: PointsLedgerR
                                 <TableCell className="p-3">
                                     <span className={w.low ? "font-medium text-warning" : "text-foreground/80"}>{runwayText(w.days)}</span>
                                 </TableCell>
-                                <TableCell className="p-3 text-right">
+                                {/* <TableCell className="p-3 text-right">
                                     <Button variant="outline" size="sm" className="h-8 bg-card text-[13px]" onClick={() => setTopUp({ id: w.id, name: w.name })}>Add points</Button>
-                                </TableCell>
+                                </TableCell> */}
                             </TableRow>
                         )) : (
                             <TableRow className="hover:bg-transparent">
