@@ -7,6 +7,7 @@ import { StatusBadge } from "../../Common/status_badge";
 import { AdRowActions } from "./ad_row_actions";
 import { parseLocalDate } from "../../Dashboard/admin/dashboard_utils";
 import { adTypeLabel } from "./ad_formats";
+import { OBJECTIVE_LABELS } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 
 const GENDER: Record<string, string> = { all: "Everyone", male: "Men", female: "Women" };
 // Age bars are drawn on a 13–65 scale; older limits fill to the end.
@@ -48,11 +49,20 @@ export function runDates(ad: AdResponse): string {
     return `${format(day(c.startDate), "d MMM")} – ${format(day(c.endDate), "d MMM")}`;
 }
 
-/** What the paid total is made of, e.g. "50,000 pts package + 4,000 pts objectives". */
+/** Each objective bought, in a steady order: impressions, clicks, watches. */
+const OBJECTIVE_ORDER = ["impression", "click", "watch"];
+export const objectiveCosts = (ad: AdResponse) =>
+    [...(ad.adSet.campaign.objectives ?? [])].sort((a, b) => OBJECTIVE_ORDER.indexOf(a.objectiveType) - OBJECTIVE_ORDER.indexOf(b.objectiveType));
+
+/** What the paid total is made of, e.g. "50,000 pts package + 500 Clicks 4,000 pts". */
 export function paidSplit(ad: AdResponse): string {
     const c = ad.adSet.campaign;
     const plan = Number(c.planCost), objectives = Number(c.objectiveCost ?? 0);
-    return objectives ? `${pts(plan)} package + ${pts(objectives)} objectives` : "Package only";
+    if (!objectives) return "Package only";
+    const items = objectiveCosts(ad);
+    // Older responses (and the detail screens) don't carry the breakdown; fall back to the sum.
+    if (!items.length) return `${pts(plan)} package + ${pts(objectives)} objectives`;
+    return [`${pts(plan)} package`, ...items.map((o) => `${o.targetCount.toLocaleString()} ${OBJECTIVE_LABELS[o.objectiveType]} ${pts(Number(o.cost))}`)].join(" + ");
 }
 
 export const ctrText = (ad: AdResponse) =>
@@ -127,15 +137,15 @@ export function adColumns(onOpen: (ad: AdResponse) => void): ColumnDef<AdRespons
             header: "Package and paid",
             cell: ({ row }) => {
                 const c = row.original.adSet.campaign;
-                const plan = Number(c.planCost), objectives = Number(c.objectiveCost ?? 0), total = plan + objectives || 1;
+                const items = objectiveCosts(row.original);
                 return (
-                    <div className="flex w-[170px] flex-col gap-1.5">
-                        <span className="text-[13px] text-foreground/80">{c.packageQuantity} × {c.packageName} · <span className="font-mono">{pts(plan + objectives)}</span></span>
-                        <div className="flex h-1 overflow-hidden rounded-sm bg-muted">
-                            <div className="bg-primary" style={{ width: `${(plan / total) * 100}%` }} />
-                            <div className="bg-primary/40" style={{ width: `${(objectives / total) * 100}%` }} />
-                        </div>
-                        <span className="whitespace-normal text-xs text-muted-foreground">{paidSplit(row.original)}</span>
+                    <div className="flex w-[170px] flex-col gap-1">
+                        <span className="truncate text-[13px] text-foreground/80">{c.packageQuantity} × {c.packageName}</span>
+                        {items.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">No objectives</span>
+                        ) : items.map((o) => (
+                            <span key={o.objectiveType} className="truncate text-xs text-muted-foreground">{o.targetCount.toLocaleString()} {OBJECTIVE_LABELS[o.objectiveType]}</span>
+                        ))}
                     </div>
                 );
             },

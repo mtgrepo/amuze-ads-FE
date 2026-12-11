@@ -19,7 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { adColumns, ownerName } from "./column";
+import { adColumns, objectiveCosts, ownerName } from "./column";
+import { OBJECTIVE_LABELS } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 import { AdSidePanel } from "./ad_side_panel";
 import { ExtendDialog } from "./campaign_extensions";
 import type { AdResponse } from "../../../dto/response/content/adResponse";
@@ -116,6 +117,7 @@ const AD_COLUMNS: ExcelColumn<AdResponse>[] = [
   { header: "Age to", value: (ad) => ad.adSet.ageMax, format: "number" },
   { header: "Package", value: (ad) => `${ad.adSet.campaign.packageQuantity} × ${ad.adSet.campaign.packageName}` },
   { header: "Package (pts)", value: (ad) => Number(ad.adSet.campaign.planCost), format: "number" },
+  { header: "Objectives", value: (ad) => objectiveCosts(ad).map((o) => `${o.targetCount.toLocaleString()} ${OBJECTIVE_LABELS[o.objectiveType]}: ${o.cost.toLocaleString()} pts`).join("; ") },
   { header: "Objectives (pts)", value: (ad) => Number(ad.adSet.campaign.objectiveCost ?? 0), format: "number" },
   { header: "Total paid (pts)", value: (ad) => Number(ad.adSet.campaign.planCost) + Number(ad.adSet.campaign.objectiveCost ?? 0), format: "number" },
   { header: "Start date", value: (ad) => String(ad.adSet.campaign.startDate).slice(0, 10), format: "date" },
