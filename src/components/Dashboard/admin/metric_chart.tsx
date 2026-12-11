@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { compactNumber, rate, parseLocalDate } from "./dashboard_utils";
+import { rate, parseLocalDate } from "./dashboard_utils";
 
 export interface DayTotals {
     date: string;
@@ -134,7 +134,7 @@ export function MetricChart({ points }: { points: DayTotals[] }) {
                             tickLine={false}
                             axisLine={false}
                             tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                            tickFormatter={(v: number) => (view === "rates" ? `${Number(v.toFixed(2))}%` : compactNumber(v))}
+                            tickFormatter={(v: number) => (view === "rates" ? `${Number(v.toFixed(2))}%` : v.toLocaleString())}
                             allowDecimals={view === "rates"}
                         />
                         <Tooltip content={<ChartTooltip view={view} />} cursor={{ stroke: "var(--border)" }} />

@@ -1,4 +1,3 @@
-import { compactNumber } from "../Dashboard/admin/dashboard_utils";
 import type { PeriodTotals } from "./performance_types";
 
 const pct = (part: number, base: number) => (base ? `${((part / base) * 100).toFixed(1)}%` : "—");
@@ -30,7 +29,7 @@ export function FunnelCard({ totals, isLoading }: { totals?: PeriodTotals; isLoa
                     <div className="flex justify-between gap-2.5 text-[13px]">
                         <span>{r.label}</span>
                         <span>
-                            <span className="font-mono font-medium tabular-nums">{compactNumber(r.value)}</span>{" "}
+                            <span className="font-mono font-medium tabular-nums">{r.value.toLocaleString()}</span>{" "}
                             {r.base !== null && <span className="font-mono tabular-nums text-muted-foreground">{pct(r.value, r.base)}</span>}
                         </span>
                     </div>

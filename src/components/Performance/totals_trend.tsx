@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { compactNumber, parseLocalDate, rate } from "../Dashboard/admin/dashboard_utils";
+import { parseLocalDate, rate } from "../Dashboard/admin/dashboard_utils";
 import { METRIC_LABELS, signedChange, TOTAL_KEY, type DayTotals, type Metric, type PeriodTotals } from "./performance_types";
 
 const METRICS: Metric[] = ["impressions", "reach", "clicks", "watches", "engagements"];
@@ -67,7 +67,7 @@ export function TotalsTrend({ current, previous, metric, onMetric, days, prevDay
                         >
                             <span className="text-[13px] text-muted-foreground">{METRIC_LABELS[m]}</span>
                             <span className="font-mono text-2xl font-medium tracking-tight tabular-nums">
-                                {isLoading ? <span className="text-muted-foreground">…</span> : compactNumber(value)}
+                                {isLoading ? <span className="text-muted-foreground">…</span> : value.toLocaleString()}
                             </span>
                             <span className="text-xs text-muted-foreground">
                                 {change ? (

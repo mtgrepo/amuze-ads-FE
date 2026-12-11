@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 const TOP_UPS = new Set(["purchase", "admin_paid", "admin_bonus"]);
 
 const pts = (v: number) => `${v.toLocaleString("en-US")} pts`;
-const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n);
+// const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n);
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 function Total({ label, value, sub }: { label: string; value: string; sub: string }) {
@@ -76,7 +76,7 @@ export function PointsComponent({ ledger, advertisers }: { ledger: PointsLedgerR
         return {
             wallets,
             totals: [
-                { label: "Held in wallets", value: `${compact(ledger.totalBalance)} pts`, sub: `across ${plural(owners.length, "wallet", "wallets")}` },
+                { label: "Held in wallets", value: `${ledger.totalBalance.toLocaleString()} pts`, sub: `across ${plural(owners.length, "wallet", "wallets")}` },
                 { label: "Added this month", value: pts(added), sub: plural(addedCount, "top-up", "top-ups") },
                 { label: "Spent this month", value: pts(spent), sub: "ads, objectives, extensions" },
                 { label: "Refunded this month", value: pts(refunded), sub: plural(refundCount, "refund", "refunds") },

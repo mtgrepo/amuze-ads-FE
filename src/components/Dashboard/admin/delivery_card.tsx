@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useAdminTrendQuery } from "../../../Composable/Query/dailyAdStats/useAdminTrendQuery";
 import type { AdminTrendItem } from "../../../dto/response/dailyAdStats/dailyAdStatsResponse";
-import { compactNumber, eachDay, parseLocalDate, percentChange, priorRange, type DateRange } from "./dashboard_utils";
+import { eachDay, parseLocalDate, percentChange, priorRange, type DateRange } from "./dashboard_utils";
 
 type Metric = "impressions" | "clicks" | "watches";
 const METRICS: { key: Metric; label: string }[] = [
@@ -58,7 +58,7 @@ export function DeliveryCard({ range, rangeLabel }: { range: DateRange; rangeLab
                 </div>
             </div>
             <div className="flex items-baseline gap-2.5">
-                <span className="font-mono text-3xl font-medium tracking-tight tabular-nums">{compactNumber(total)}</span>
+                <span className="font-mono text-3xl font-medium tracking-tight tabular-nums">{total}</span>
                 {change !== null && <span className={cn("font-mono", change >= 0 ? "text-success" : "text-destructive")}>{change >= 0 ? "+" : "−"}{Math.abs(change)}%</span>}
                 <span className="text-[13px] text-muted-foreground">vs previous period</span>
             </div>

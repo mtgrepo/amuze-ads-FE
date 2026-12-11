@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { IncomeCustomer, IncomePackage, IncomeResponse } from "../../../dto/response/dashboard/dashboardResponse";
-import { compactNumber, parseLocalDate, percentChange } from "../../Dashboard/admin/dashboard_utils";
+import { parseLocalDate, percentChange } from "../../Dashboard/admin/dashboard_utils";
 import { TD, TH } from "../../Performance/performance_types";
 import { share } from "./income_export";
 
@@ -34,7 +34,7 @@ function Tile({ label, value, sub, prev, upIsGood = true }: TileProps) {
         <div className="flex flex-col gap-1.5 rounded-xl border bg-card px-4 py-3.5">
             <span className="text-[13px] text-muted-foreground">{label}</span>
             <span className="font-mono text-2xl font-medium tracking-tight tabular-nums" title={mmk(value)}>
-                {compactNumber(value)} <span className="text-sm text-muted-foreground">MMK</span>
+                {value.toLocaleString()} <span className="text-sm text-muted-foreground">MMK</span>
             </span>
             <span className="text-xs text-muted-foreground">{sub}</span>
             {prev !== undefined && (
@@ -146,7 +146,7 @@ function ReceivedEarnedChart({ daily }: { daily: IncomeResponse["daily"] }) {
                 <div className="flex flex-wrap items-center gap-4">
                     <Legend className="bg-chart-1" label="Received" />
                     <Legend className="bg-chart-3" label="Earned" />
-                    <span className="text-xs text-muted-foreground">peak <span className="font-mono tabular-nums">{compactNumber(Math.max(...received, ...earned, 0))}</span></span>
+                    <span className="text-xs text-muted-foreground">peak <span className="font-mono tabular-nums">{Math.max(...received, ...earned, 0).toLocaleString()}</span></span>
                 </div>
             </div>
             {empty ? (

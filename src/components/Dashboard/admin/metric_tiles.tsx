@@ -3,7 +3,7 @@ import { useAdminOverviewQuery } from "../../../Composable/Query/dailyAdStats/us
 import { useAdminTrendQuery } from "../../../Composable/Query/dailyAdStats/useAdminTrendQuery";
 import { useDashboardSummaryQuery } from "../../../Composable/Query/dashboard/useDashboardSummaryQuery";
 import type { AdminTrendItem } from "../../../dto/response/dailyAdStats/dailyAdStatsResponse";
-import { compactNumber, eachDay, percentChange, priorRange, rate, type DateRange } from "./dashboard_utils";
+import { eachDay, percentChange, priorRange, rate, type DateRange } from "./dashboard_utils";
 
 /** A small trend line; nothing when there's no daily series. */
 function Sparkline({ values }: { values: number[] }) {
@@ -48,7 +48,7 @@ export function MetricTiles({ range, previousLabel }: { range: DateRange; previo
                     <div key={t.label} className="flex flex-col gap-1.5 rounded-xl border bg-card px-4 py-3.5">
                         <span className="text-[13px] text-muted-foreground">{t.label}</span>
                         <span className="font-mono text-2xl font-medium tracking-tight tabular-nums">
-                            {isLoading ? <span className="text-muted-foreground">…</span> : compactNumber(t.value)}
+                            {isLoading ? <span className="text-muted-foreground">…</span> : t.value}
                         </span>
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-xs text-muted-foreground">

@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useIncomeQuery } from "../../../Composable/Query/dashboard/useIncomeQuery";
-import { compactNumber, percentChange, type DateRange } from "./dashboard_utils";
+import { percentChange, type DateRange } from "./dashboard_utils";
 
 function Stat({ label, value, change, note }: { label: string; value: number; change?: number | null; note: string }) {
     return (
         <div className="flex min-w-0 flex-col gap-1 bg-card px-4 py-3.5 rounded-lg border">
             <span className="text-xs text-muted-foreground">{label}</span>
             <span className="font-mono text-[22px] font-medium tabular-nums" title={`${value.toLocaleString()} MMK`}>
-                {compactNumber(value)} <span className="text-sm text-muted-foreground">MMK</span>
+                {value} <span className="text-sm text-muted-foreground">MMK</span>
             </span>
             <span className="text-xs text-muted-foreground">
                 {change !== undefined && change !== null && (
