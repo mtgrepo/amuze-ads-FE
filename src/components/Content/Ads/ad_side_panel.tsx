@@ -75,7 +75,7 @@ export function AdSidePanel({ ad, onClose }: { ad: AdResponse | null; onClose: (
                             <div className="h-[180px] overflow-hidden rounded-[14px] bg-muted">
                                 {creative.assetType === "video"
                                     ? <video src={creative.asset} className="h-full w-full object-cover" muted />
-                                    : <img src={creative.asset} alt={creative.name} className="h-full w-full object-cover" />}
+                                    : <img src={creative.asset} alt={campaign.name} className="h-full w-full object-cover" />}
                             </div>
                         ) : (
                             <div className="flex h-[180px] flex-col justify-end gap-2 rounded-[14px] p-[18px] text-white" style={{ background: tileColor(ad.id) }}>

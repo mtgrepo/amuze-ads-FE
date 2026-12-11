@@ -30,7 +30,6 @@ const formSchema = z
     packageId: z.string().min(1, { message: "Pick a package." }),
     packageQuantity: z.number().int().min(1, { message: "Buy at least 1." }),
     startDate: z.date({ message: "Start date is required." }).refine((d) => d >= startOfToday(), { message: "The start date can't be in the past." }),
-    creativeName: z.string().min(1, { message: "Creative name is required." }),
     assetType: z.string().min(1, { message: "Asset type is required." }),
     destinationLink: z
       .string()
@@ -56,7 +55,7 @@ export type CreateIntent = "pay" | "draft";
 
 const STEPS: { label: string; title: string; hint: string; fields: (keyof CreateAdValues)[] }[] = [
   { label: "Campaign", title: "Who it is for and what kind of ad", hint: "Pick the advertiser, name the campaign and choose the kind of ad.", fields: ["advertiserId", "name", "adType"] },
-  { label: "Creative", title: "The image or video people see", hint: "Upload the creative and set where a tap takes people.", fields: ["creativeName", "destinationLink", "asset", "assetType"] },
+  { label: "Creative", title: "The image or video people see", hint: "Upload the creative and set where a tap takes people.", fields: ["destinationLink", "asset", "assetType"] },
   { label: "Audience", title: "Who should see it", hint: "Narrow by age and gender. Leave it wide if unsure.", fields: ["ageMin", "ageMax", "gender"] },
   { label: "Budget", title: "Package, schedule and objectives", hint: "Buy time with a package, then optionally add results on top.", fields: ["packageId", "packageQuantity", "startDate"] },
   { label: "Review", title: "Check everything, then pay", hint: "Nothing is charged until you press Pay.", fields: [] },
@@ -76,7 +75,6 @@ export default function CreateAdForm({
       packageId: "",
       packageQuantity: 1,
       startDate: undefined,
-      creativeName: "",
       assetType: "",
       destinationLink: "",
       asset: undefined,

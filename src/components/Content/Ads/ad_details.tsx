@@ -207,7 +207,7 @@ export default function AdDetails({ data }: { data: AdResponse }) {
                         {adCreative?.asset ? (
                             isVideo
                                 ? <video src={adCreative.asset} controls className="h-[220px] w-full rounded-xl bg-black object-contain" />
-                                : <img src={adCreative.asset} alt={adCreative.name} className="h-[220px] w-full rounded-xl bg-muted object-cover" />
+                                : <img src={adCreative.asset} alt={campaign.name} className="h-[220px] w-full rounded-xl bg-muted object-cover" />
                         ) : (
                             <div className="flex h-[220px] flex-col justify-end gap-2 rounded-xl p-5 text-white" style={{ background: tileColor(data.id) }}>
                                 <span className="text-xs opacity-85">Sponsored</span>
@@ -215,7 +215,6 @@ export default function AdDetails({ data }: { data: AdResponse }) {
                             </div>
                         )}
                         <dl className="grid gap-x-5 gap-y-3 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]">
-                            <Detail label="Creative name">{adCreative?.name ?? "—"}</Detail>
                             <Detail label="File">{isVideo ? "Video" : "Image"}</Detail>
                             <Detail label="Tap goes to">
                                 {adCreative?.destinationLink ? (

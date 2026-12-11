@@ -6,7 +6,6 @@ export interface FullCampaignInput {
     startDate: string;
     /** JSON list of { objectiveType, targetCount }. */
     objectives?: string;
-    creativeName: string;
     assetType: string;
     destinationLink: string;
     asset: File;

@@ -153,35 +153,20 @@ export function CreativeStep({ form }: { form: Form }) {
 
   return (
     <>
-      <div className="grid gap-[18px]" style={grid(240)}>
-        <FormField
-          control={form.control}
-          name="creativeName"
-          render={({ field }) => (
-            <FormItem className="gap-1.5">
-              <FormLabel className={labelCls}>Creative name</FormLabel>
-              <FormControl>
-                <Input {...field} className={inputCls} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="destinationLink"
-          render={({ field }) => (
-            <FormItem className="gap-1.5">
-              <FormLabel className={labelCls}>Destination link</FormLabel>
-              <FormControl>
-                <Input {...field} type="url" placeholder="https://..." className={inputCls} />
-              </FormControl>
-              <Help>Where people go when they tap the ad.</Help>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+      <FormField
+        control={form.control}
+        name="destinationLink"
+        render={({ field }) => (
+          <FormItem className="gap-1.5">
+            <FormLabel className={labelCls}>Destination link</FormLabel>
+            <FormControl>
+              <Input {...field} type="url" placeholder="https://..." className={inputCls} />
+            </FormControl>
+            <Help>Where people go when they tap the ad.</Help>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
 
       <FormField
         control={form.control}
