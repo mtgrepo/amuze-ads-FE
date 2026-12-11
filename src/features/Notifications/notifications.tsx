@@ -1,5 +1,5 @@
 import { NotiComponent } from "../../components/Notifications/noti_component";
-import { useNotificationsQuery } from "../../Composable/Query/notifications/useNotificationsQuery"
+import { useAdminNotificationsQuery } from "../../Composable/Query/adminNotifications/useAdminNotificationsQuery"
 
 function NotificationsLoading() {
   return (
@@ -21,10 +21,10 @@ function NotificationsLoading() {
 }
 
 export default function NotificationsPage() {
-  const { notificationsData, isLoading } = useNotificationsQuery();
+  const { notifications, isLoading } = useAdminNotificationsQuery();
   return (
     <div className="w-full px-4 py-6 lg:px-6">
-      {isLoading ? <NotificationsLoading /> : <NotiComponent data={notificationsData ?? []} />}
+      {isLoading ? <NotificationsLoading /> : <NotiComponent data={notifications} />}
     </div>
   )
 }

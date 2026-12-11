@@ -25,7 +25,7 @@ export function ActivityPanel() {
         <section aria-labelledby="activity" className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-5 py-[18px]">
             <div className="mb-2 flex items-center justify-between gap-3">
                 <h2 id="activity" className="text-[15px] font-semibold">Recent activity</h2>
-                <Link to="/notifications" className="text-[13px] text-primary hover:underline">All notifications →</Link>
+                <Link to="/activity-log" className="text-[13px] text-primary hover:underline">Activity log →</Link>
             </div>
             {isLoading ? (
                 <div className="h-24 animate-pulse rounded-lg bg-muted" />

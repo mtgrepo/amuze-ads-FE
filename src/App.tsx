@@ -10,7 +10,7 @@ import {
 import { ModeToggle } from "./components/Common/Themes/mode-toggle"
 import { Separator } from "./components/ui/separator"
 import BreadCrumbLayout from "./components/Common/Layout/bread_crumb_layout"
-import { AttentionBell } from "./components/Common/Layout/attention_bell"
+import { NotificationBell } from "./components/Common/Layout/notification_bell"
 
 type MatchType = {
   pathname: string
@@ -44,7 +44,7 @@ function App() {
 
           <div className="flex items-center gap-1">
             <ModeToggle />
-            <AttentionBell />
+            <NotificationBell />
           </div>
         </header>
 

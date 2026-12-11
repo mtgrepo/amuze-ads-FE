@@ -1,24 +1,18 @@
-import type { NotificationsResponse } from "../../dto/response/notifications/notificationsResponse";
+import type { AdminNotificationsResponse, AdminNotificationType } from "../../dto/response/adminNotifications/adminNotificationsResponse";
 
-export type Kind = "campaign" | "extension" | "points" | "account" | "general";
-
-/** Notifications carry no type, so it's read from the title the backend writes. */
-export function kindOf(n: Pick<NotificationsResponse, "title">): Kind {
-    const t = n.title.toLowerCase();
-    if (/extension|extended/.test(t)) return "extension";
-    if (/payment|points?|top.?up/.test(t)) return "points";
-    if (/campaign/.test(t)) return "campaign";
-    if (/account/.test(t)) return "account";
-    return "general";
-}
-
-export const KINDS: Record<Kind, { label: string; className: string }> = {
-    campaign: { label: "Campaign", className: "bg-warning-soft text-warning-soft-foreground" },
-    extension: { label: "Extension", className: "bg-primary/10 text-primary" },
-    points: { label: "Points", className: "bg-success-soft text-success-soft-foreground" },
-    account: { label: "Account", className: "bg-info-soft text-info-soft-foreground" },
-    general: { label: "General", className: "bg-muted text-foreground/80" },
+export const KINDS: Record<AdminNotificationType, { label: string; className: string }> = {
+    ad_review: { label: "Ad review", className: "bg-warning-soft text-warning-soft-foreground" },
+    extension_request: { label: "Extension", className: "bg-primary/10 text-primary" },
+    campaign_ending: { label: "Ending soon", className: "bg-muted text-foreground/80" },
+    advertiser_signup: { label: "Sign-up", className: "bg-info-soft text-info-soft-foreground" },
 };
+
+/** Where a notification leads: the ad it is about, else the advertiser. */
+export function linkFor(n: Pick<AdminNotificationsResponse, "adId" | "advertiserId">): string | null {
+    if (n.adId) return `/ads/${n.adId}`;
+    if (n.advertiserId) return `/advertisers/${n.advertiserId}`;
+    return null;
+}
 
 /** "10 min ago", "3 hours ago", then "Sun, 1 Nov" once it's older than a day. */
 export function relativeTime(iso: string, now: number): string {
