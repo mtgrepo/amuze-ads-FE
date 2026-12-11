@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { addYears, format, startOfToday } from "date-fns";
 import { CalendarIcon, Minus, Plus } from "lucide-react";
@@ -14,6 +14,8 @@ import type { AdvertisersResponse } from "../../../dto/response/advertisers/adve
 import { daysLabel } from "../../../dto/response/adPackage/adPackageResponse";
 import { OBJECTIVE_LABELS, type ObjectiveInput, type ObjectivePrice, type ObjectiveType } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 import { AD_TYPE_ASSETS, AD_TYPE_OPTIONS, ASSET_TYPE_LABELS, type AssetType } from "./ad_formats";
+import { BANNER_ASPECT_CLASS, BANNER_MIN_HEIGHT, BANNER_MIN_WIDTH } from "./banner_size";
+import { BannerCropDialog } from "./banner_crop_dialog";
 import { MAX_RUN_DAYS, wholeNumber, type PackageSummary, type PackageTerms } from "./package_terms";
 import { objectiveFitsAsset, priceText } from "./objective_terms";
 import type { CreateAdValues } from "./create_ad_form";
@@ -23,9 +25,9 @@ type Form = UseFormReturn<CreateAdValues>;
 /** One-line explanation under each ad type card. */
 const AD_TYPE_HINTS: Record<string, string> = {
   banner: "In the feed, between posts",
-  interstitial: "Full screen between screens",
+  //interstitial: "Full screen between screens",
   reward_video: "Watched for a reward",
-  native: "Looks like a post",
+  //native: "Looks like a post",
   pop_ups: "Small card over content",
 };
 
@@ -150,6 +152,9 @@ export function CreativeStep({ form }: { form: Form }) {
   const errors = form.formState.errors;
   const assetError = (errors.asset?.message as string | undefined) ?? errors.assetType?.message;
   const revalidate = { shouldValidate: form.formState.isSubmitted };
+  // Banners are 5:1: a picked image goes through the crop dialog before it becomes the asset.
+  const isBanner = adType === "banner";
+  const [cropping, setCropping] = useState<File | null>(null);
 
   return (
     <>
@@ -178,7 +183,8 @@ export function CreativeStep({ form }: { form: Form }) {
               label={types.length === 1 ? ASSET_TYPE_LABELS[types[0]] : "Image or video"}
               accept={accept}
               size="small"
-              hint={accept.includes("video") && accept.includes("image") ? "JPG, PNG or MP4" : accept.includes("video") ? "MP4 video" : "JPG or PNG image"}
+              previewClassName={isBanner ? `w-full ${BANNER_ASPECT_CLASS}` : undefined}
+              hint={isBanner ? `JPG or PNG image, cropped to 5:1 · at least ${BANNER_MIN_WIDTH} × ${BANNER_MIN_HEIGHT} px` : accept.includes("video") && accept.includes("image") ? "JPG, PNG or MP4" : accept.includes("video") ? "MP4 video" : "JPG or PNG image"}
               onChange={(file) => {
                 if (!file) {
                   field.onChange(undefined);
@@ -189,6 +195,10 @@ export function CreativeStep({ form }: { form: Form }) {
                 const type = assetTypeOf(file);
                 if (!type || !types.includes(type)) {
                   form.setError("asset", { message: `This ad type takes ${typesText(types) || "an image or video"} only.` });
+                  return;
+                }
+                if (isBanner) {
+                  setCropping(file);
                   return;
                 }
                 field.onChange(file);
@@ -202,6 +212,16 @@ export function CreativeStep({ form }: { form: Form }) {
                 : "Choose an ad type in step 1 first."}
             </Help>
             {assetError && <Help error>{assetError}</Help>}
+            <BannerCropDialog
+              file={cropping}
+              onCancel={() => setCropping(null)}
+              onDone={(cropped) => {
+                setCropping(null);
+                field.onChange(cropped);
+                form.setValue("assetType", "image", revalidate);
+                form.clearErrors(["asset", "assetType"]);
+              }}
+            />
           </div>
         )}
       />

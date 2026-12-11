@@ -15,6 +15,7 @@ import { useRejectExtensionCommand } from "../../../Composable/Command/campaignE
 import { StatusBadge } from "../../Common/status_badge";
 import { parseLocalDate, rate, toLocalDateString } from "../../Dashboard/admin/dashboard_utils";
 import { adTypeLabel } from "./ad_formats";
+import { BANNER_ASPECT_CLASS } from "./banner_size";
 import BudgetForm from "./budget_form";
 import { ExtendDialog } from "./campaign_extensions";
 import PaymentDialog from "../Payment/payment_dialog";
@@ -207,7 +208,7 @@ export default function AdDetails({ data }: { data: AdResponse }) {
                         {adCreative?.asset ? (
                             isVideo
                                 ? <video src={adCreative.asset} controls className="h-[220px] w-full rounded-xl bg-black object-contain" />
-                                : <img src={adCreative.asset} alt={campaign.name} className="h-[220px] w-full rounded-xl bg-muted object-cover" />
+                                : <img src={adCreative.asset} alt={campaign.name} className={cn("w-full rounded-xl bg-muted object-cover", data.adType === "banner" ? BANNER_ASPECT_CLASS : "h-[220px]")} />
                         ) : (
                             <div className="flex h-[220px] flex-col justify-end gap-2 rounded-xl p-5 text-white" style={{ background: tileColor(data.id) }}>
                                 <span className="text-xs opacity-85">Sponsored</span>

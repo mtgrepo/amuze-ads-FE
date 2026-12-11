@@ -10,6 +10,8 @@ interface ImageUploadProps {
     size?: "small" | "large"
     /** Shown under "Drop a file here", e.g. "Banner 1200 × 628 · JPG, PNG or MP4 up to 20 MB". */
     hint?: string
+    /** Replaces the preview box's size, e.g. a 5:1 box for banners. The drop zone keeps its own. */
+    previewClassName?: string
 }
 
 const isVideo = (value: File | string) =>
@@ -23,6 +25,7 @@ export default function ImageUpload({
   accept = "image/*",
   size = "small",
   hint,
+  previewClassName,
 }: ImageUploadProps) {
   const [dragging, setDragging] = useState(false)
   const preview = useMemo(() => (!value ? null : typeof value === "string" ? value : URL.createObjectURL(value)), [value])
@@ -41,7 +44,7 @@ export default function ImageUpload({
       {label && <span className="text-sm font-medium">{label}</span>}
 
       {preview && value ? (
-        <div className={cn("relative", sizeClasses)}>
+        <div className={cn("relative", previewClassName ?? sizeClasses)}>
           {isVideo(value)
             ? <video src={preview} controls muted className="h-full w-full rounded-[14px] border bg-black object-contain" />
             : <img src={preview} alt={label ?? "Uploaded file"} className="h-full w-full rounded-[14px] border object-cover" />}

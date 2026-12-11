@@ -12,6 +12,8 @@ import { useAdRejectCommand } from "../../../Composable/Command/content/ads/useA
 import { OBJECTIVE_LABELS } from "../../../dto/response/campaignObjective/campaignObjectiveResponse";
 import { StatusBadge } from "../../Common/status_badge";
 import { adTypeLabel } from "./ad_formats";
+import { cn } from "@/lib/utils";
+import { BANNER_ASPECT_CLASS } from "./banner_size";
 import { ownerName, paidSplit, pts, runDates, runProgress, tileColor } from "./column";
 import { ExtendDialog } from "./campaign_extensions";
 import PaymentDialog from "../Payment/payment_dialog";
@@ -72,7 +74,7 @@ export function AdSidePanel({ ad, onClose }: { ad: AdResponse | null; onClose: (
 
                     <div className="flex flex-1 flex-col gap-[22px] overflow-y-auto p-5">
                         {creative?.asset ? (
-                            <div className="h-[180px] overflow-hidden rounded-[14px] bg-muted">
+                            <div className={cn("overflow-hidden rounded-[14px] bg-muted", ad.adType === "banner" && creative.assetType !== "video" ? BANNER_ASPECT_CLASS : "h-[180px]")}>
                                 {creative.assetType === "video"
                                     ? <video src={creative.asset} className="h-full w-full object-cover" muted />
                                     : <img src={creative.asset} alt={campaign.name} className="h-full w-full object-cover" />}
