@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useAdminOverviewQuery } from "../../Composable/Query/dailyAdStats/useAdminOverviewQuery";
 import { useAdminTrendQuery } from "../../Composable/Query/dailyAdStats/useAdminTrendQuery";
 import { useAdvertiserOptionsQuery } from "../../Composable/Query/dailyAdStats/useAdvertiserOptionsQuery";
@@ -25,8 +25,6 @@ import { AdTypeTable } from "../../components/Performance/ad_type_table";
 import { DayTable } from "../../components/Performance/day_table";
 import { CRUMB_TRIGGER, groupLabel, rangeForDays, toDayTotals, type DayTotals, type Metric } from "../../components/Performance/performance_types";
 import { downloadExcel, excelSheet, type ExcelColumn } from "@/lib/excel";
-
-const ALL = "all";
 
 function periodLabel(range: DateRange): string {
     return `${format(parseLocalDate(range.from), "d MMM")} – ${format(parseLocalDate(range.to), "d MMM")}`;
@@ -148,36 +146,38 @@ export default function DailyAdStats() {
                 <div className="flex flex-col gap-2.5">
                     <h1 className="text-[26px] font-semibold tracking-tight">Performance</h1>
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <Select
-                            value={accountId ?? ALL}
-                            onValueChange={(v) => {
-                                setAccountId(v === ALL ? undefined : v);
+                        <SearchableSelect
+                            aria-label="Advertiser"
+                            className={CRUMB_TRIGGER}
+                            options={accounts.map((a) => ({
+                                value: a.id,
+                                label: <>{a.name}{a.type === "agency" && <span className="text-muted-foreground"> · agency</span>}</>,
+                                searchText: a.name,
+                            }))}
+                            value={accountId}
+                            onChange={(v) => {
+                                setAccountId(v);
                                 setClientId(undefined);
                                 setAdId(undefined);
                             }}
-                        >
-                            <SelectTrigger aria-label="Advertiser" className={CRUMB_TRIGGER}><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value={ALL}>All advertisers</SelectItem>
-                                {accounts.map((a) => (
-                                    <SelectItem key={a.id} value={a.id}>
-                                        {a.name}{a.type === "agency" && <span className="text-muted-foreground"> · agency</span>}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            allLabel="All advertisers"
+                            searchPlaceholder="Find advertiser"
+                            emptyText="No advertisers found"
+                        />
                         {account?.type === "agency" && (
                             <>
                                 <span aria-hidden="true" className="text-muted-foreground">›</span>
-                                <Select key={account.id} value={clientId ?? ALL} onValueChange={(v) => { setClientId(v === ALL ? undefined : v); setAdId(undefined); }}>
-                                    <SelectTrigger aria-label="Client" className={CRUMB_TRIGGER}><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={ALL}>All clients</SelectItem>
-                                        {agencyClients.map((c) => (
-                                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <SearchableSelect
+                                    key={account.id}
+                                    aria-label="Client"
+                                    className={CRUMB_TRIGGER}
+                                    options={agencyClients.map((c) => ({ value: c.id, label: c.name, searchText: c.name }))}
+                                    value={clientId}
+                                    onChange={(v) => { setClientId(v); setAdId(undefined); }}
+                                    allLabel="All clients"
+                                    searchPlaceholder="Find client"
+                                    emptyText="No clients found"
+                                />
                             </>
                         )}
                         <span aria-hidden="true" className="text-muted-foreground">›</span>

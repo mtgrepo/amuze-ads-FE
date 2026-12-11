@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect, type SearchableOption } from "@/components/ui/searchable-select";
 import { useAdListQuery } from "../../Composable/Query/content/useAdListQuery";
 import type { AdResponse } from "../../dto/response/content/adResponse";
 import { adTypeLabel } from "../Content/Ads/ad_formats";
@@ -23,18 +23,31 @@ export function AdFilter({ scopeId, value, selectedName, onChange }: {
     const ads = ((adListData ?? []) as AdResponse[]).filter((ad) => HAS_RUN.includes(ad.status));
     const selectedMissing = value && !ads.some((ad) => ad.id === value);
 
+    const options: SearchableOption[] = ads.map((ad) => {
+        const name = ad.adSet?.campaign?.name ?? "";
+        const type = adTypeLabel(ad.adType);
+        return {
+            value: ad.id,
+            label: <>{name}<span className="text-muted-foreground"> · {type}</span></>,
+            searchText: `${name} ${type}`,
+        };
+    });
+    if (selectedMissing) {
+        const name = selectedName ?? "Selected ad";
+        options.unshift({ value, label: name, searchText: name });
+    }
+
     return (
-        <Select key={scopeId ?? ALL} value={value ?? ALL} onValueChange={(v) => onChange(v === ALL ? undefined : v)}>
-            <SelectTrigger aria-label="Ad" className={CRUMB_TRIGGER}><SelectValue /></SelectTrigger>
-            <SelectContent>
-                <SelectItem value={ALL}>All ads</SelectItem>
-                {selectedMissing && <SelectItem value={value}>{selectedName ?? "Selected ad"}</SelectItem>}
-                {ads.map((ad) => (
-                    <SelectItem key={ad.id} value={ad.id}>
-                        {ad.adSet?.campaign?.name}<span className="text-muted-foreground"> · {adTypeLabel(ad.adType)}</span>
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <SearchableSelect
+            key={scopeId ?? ALL}
+            aria-label="Ad"
+            className={CRUMB_TRIGGER}
+            options={options}
+            value={value}
+            onChange={onChange}
+            allLabel="All ads"
+            searchPlaceholder="Find ad"
+            emptyText="No ads found"
+        />
     );
 }
